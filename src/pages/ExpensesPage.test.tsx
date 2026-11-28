@@ -137,4 +137,79 @@ describe('ExpensesPage', () => {
     expect(screen.getByText('5 expenses')).toBeInTheDocument()
     expect(localStorage.getItem(STORAGE_KEY)).not.toContain('Airport cab')
   })
+
+  it('shows per-person settlement summary when clicking a member or selecting from dropdown', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    const balancesSection = screen.getByRole('region', {
+      name: 'Member Balances',
+    })
+
+    // Click on Aarav (creditor)
+    await user.click(
+      within(balancesSection).getByRole('button', { name: /Aarav/ }),
+    )
+    const aaravPanel = screen.getByRole('region', {
+      name: 'Settlement summary for Aarav',
+    })
+    expect(aaravPanel).toHaveTextContent('Who should pay Aarav')
+    expect(aaravPanel).toHaveTextContent('Meera should pay Aarav')
+
+    // Select Diya (debtor) from "Select your name:" dropdown
+    await user.selectOptions(screen.getByLabelText('Select your name:'), 'm2')
+    const diyaPanel = screen.getByRole('region', {
+      name: 'Settlement summary for Diya',
+    })
+    expect(diyaPanel).toHaveTextContent('Who Diya should pay')
+    expect(diyaPanel).toHaveTextContent('Pay Aarav')
+  })
+
+  it('allows adding a new member and prevents duplicate names', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.type(screen.getByLabelText('New member name'), 'Aarav')
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+    expect(
+      screen.getByText('A member with this name already exists'),
+    ).toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('New member name'))
+    await user.type(screen.getByLabelText('New member name'), 'Neha')
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+
+    const balancesSection = screen.getByRole('region', {
+      name: 'Member Balances',
+    })
+    expect(within(balancesSection).getByText('Neha')).toBeInTheDocument()
+    expect(within(balancesSection).getByText('Settled up')).toBeInTheDocument()
+  })
+
+  it('allows editing an existing expense and updates the list', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.click(
+      screen.getByRole('link', { name: 'Edit Airport cab' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: 'Edit Expense' }),
+    ).toBeInTheDocument()
+
+    const descInput = screen.getByLabelText('Description')
+    expect(descInput).toHaveValue('Airport cab')
+
+    await user.clear(descInput)
+    await user.type(descInput, 'Airport taxi')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Goa Trip Expenses' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Updated "Airport taxi"')
+    expect(screen.getByText('Airport taxi')).toBeInTheDocument()
+    expect(screen.queryByText('Airport cab')).not.toBeInTheDocument()
+  })
 })

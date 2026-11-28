@@ -2,11 +2,48 @@
   margin-bottom: 1.75rem;
 }
 
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
 .heading {
   font-size: 1.125rem;
   font-weight: 600;
-  margin-bottom: 0.75rem;
   color: var(--color-text);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.selectorGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.selectorLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.selector {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  font-size: 0.875rem;
+  min-height: 36px;
 }
 
 .grid {
@@ -16,7 +53,13 @@
   gap: 0.75rem;
 }
 
+.cardItem {
+  display: flex;
+}
+
 .card {
+  width: 100%;
+  text-align: left;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -25,6 +68,18 @@
   flex-direction: column;
   gap: 0.25rem;
   box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.card:hover {
+  border-color: var(--color-primary);
+  background-color: #f8fafc;
+}
+
+.cardSelected {
+  border-color: var(--color-primary);
+  background-color: #eff6ff;
+  box-shadow: 0 0 0 1px var(--color-primary);
 }
 
 .name {
@@ -48,6 +103,95 @@
 
 .settled {
   color: var(--color-text-secondary);
+}
+
+.settlementPanel {
+  margin-top: 0.875rem;
+  background-color: var(--color-surface);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.settlementHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.settlementTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.clearSelection {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+.clearSelection:hover {
+  background-color: #f1f5f9;
+  color: var(--color-text);
+}
+
+.settlementList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.settlementRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.settlementRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.settlementAmountPositive {
+  font-weight: 600;
+  color: var(--color-success);
+  font-variant-numeric: tabular-nums;
+}
+
+.settlementAmountNegative {
+  font-weight: 600;
+  color: var(--color-danger);
+  font-variant-numeric: tabular-nums;
+}
+
+.settledNote {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 480px) {
+  .controls {
+    width: 100%;
+  }
+
+  .selectorGroup {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .selector {
+    flex: 1;
+  }
 }
 
 @media (max-width: 420px) {

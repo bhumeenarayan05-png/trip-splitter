@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
-import { deleteExpense } from '../features/expenses/expensesSlice'
-import type { CategoryFilter as CategoryFilterValue, Expense } from '../types'
-import { calculateMemberBalances } from '../utils/balance'
+import { addMember, deleteExpense } from '../features/expenses/expensesSlice'
+import type {
+  CategoryFilter as CategoryFilterValue,
+  Expense,
+  Member,
+} from '../types'
+import {
+  calculateMemberBalances,
+  calculateSettlements,
+} from '../utils/balance'
 import { formatINR } from '../utils/money'
 import { BalanceSummary } from '../components/BalanceSummary'
 import { CategoryFilter } from '../components/CategoryFilter'
@@ -52,6 +59,11 @@ export function ExpensesPage() {
     [members, expenses],
   )
 
+  const settlements = useMemo(
+    () => calculateSettlements(balances),
+    [balances],
+  )
+
   const visibleExpenses = useMemo(() => {
     const filtered =
       selectedCategory === 'All'
@@ -72,6 +84,11 @@ export function ExpensesPage() {
     setDeleteTarget(null)
   }
 
+  const handleAddMember = (member: Member) => {
+    dispatch(addMember(member))
+    setSuccessMessage(`Added member "${member.name}"`)
+  }
+
   return (
     <div className={styles.page}>
       <h1 className={styles.pageTitle}>Goa Trip Expenses</h1>
@@ -90,7 +107,12 @@ export function ExpensesPage() {
         </div>
       )}
 
-      <BalanceSummary balances={balances} />
+      <BalanceSummary
+        members={members}
+        balances={balances}
+        settlements={settlements}
+        onAddMember={handleAddMember}
+      />
 
       <section aria-labelledby="expenses-heading">
         <h2 id="expenses-heading" className={styles.sectionHeading}>

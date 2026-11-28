@@ -23,12 +23,24 @@ const expensesSlice = createSlice({
       state.expenses.push(action.payload)
       saveExpenses({ members: state.members, expenses: state.expenses })
     },
+    updateExpense(state, action: PayloadAction<Expense>) {
+      const index = state.expenses.findIndex((e) => e.id === action.payload.id)
+      if (index !== -1) {
+        state.expenses[index] = action.payload
+        saveExpenses({ members: state.members, expenses: state.expenses })
+      }
+    },
     deleteExpense(state, action: PayloadAction<string>) {
       state.expenses = state.expenses.filter((e) => e.id !== action.payload)
+      saveExpenses({ members: state.members, expenses: state.expenses })
+    },
+    addMember(state, action: PayloadAction<Member>) {
+      state.members.push(action.payload)
       saveExpenses({ members: state.members, expenses: state.expenses })
     },
   },
 })
 
-export const { addExpense, deleteExpense } = expensesSlice.actions
+export const { addExpense, updateExpense, deleteExpense, addMember } =
+  expensesSlice.actions
 export const expensesReducer = expensesSlice.reducer

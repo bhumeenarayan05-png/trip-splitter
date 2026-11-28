@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calculateMemberBalances } from './balance'
+import { calculateMemberBalances, calculateSettlements } from './balance'
 import sampleData from '../data/sample-data.json'
 import type { Expense, Member, SampleData } from '../types'
 
@@ -81,5 +81,27 @@ describe('calculateMemberBalances', () => {
 
     const sum = balances.reduce((acc, b) => acc + b.balance, 0)
     expect(sum).toBe(0)
+  })
+
+  it('computes settlements that reconcile every member balance to zero', () => {
+    const balances = calculateMemberBalances(
+      typedSample.members,
+      typedSample.expenses,
+    )
+    const settlements = calculateSettlements(balances)
+    expect(settlements.length).toBeGreaterThan(0)
+
+    const netAfterSettlement: Record<string, number> = {}
+    for (const b of balances) {
+      netAfterSettlement[b.memberId] = b.balance
+    }
+    for (const s of settlements) {
+      netAfterSettlement[s.fromId] = (netAfterSettlement[s.fromId] ?? 0) + s.amount
+      netAfterSettlement[s.toId] = (netAfterSettlement[s.toId] ?? 0) - s.amount
+    }
+
+    for (const value of Object.values(netAfterSettlement)) {
+      expect(value).toBe(0)
+    }
   })
 })

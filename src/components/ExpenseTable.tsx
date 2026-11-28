@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Expense, Member } from '../types'
 import { formatINR } from '../utils/money'
 import { formatSplitDescription } from '../utils/split'
@@ -56,14 +57,23 @@ export function ExpenseTable({
                   {formatSplitDescription(expense.split)}
                 </td>
                 <td data-label="Action" className={styles.actionsCell}>
-                  <button
-                    type="button"
-                    className={styles.deleteButton}
-                    onClick={() => onRequestDelete(expense)}
-                    aria-label={`Delete ${expense.description}`}
-                  >
-                    Delete
-                  </button>
+                  <div className={styles.actionButtons}>
+                    <Link
+                      to={`/expenses/${expense.id}/edit`}
+                      className={styles.editButton}
+                      aria-label={`Edit ${expense.description}`}
+                    >
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      className={styles.deleteButton}
+                      onClick={() => onRequestDelete(expense)}
+                      aria-label={`Delete ${expense.description}`}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             )

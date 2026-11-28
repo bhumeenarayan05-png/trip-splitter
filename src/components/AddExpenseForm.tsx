@@ -1,9 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
-import { addExpense } from '../features/expenses/expensesSlice'
+import { addExpense, updateExpense } from '../features/expenses/expensesSlice'
 import { CATEGORIES, type Category, type Expense, type Split } from '../types'
-import { formatINR, parseRupeesToPaiseDetailed } from '../utils/money'
+import {
+  formatINR,
+  formatPaiseToRupees,
+  parseRupeesToPaiseDetailed,
+} from '../utils/money'
 import {
   getTodayDateString,
   parsePercentToBasisPoints,
@@ -11,6 +15,10 @@ import {
   type ExpenseFormErrors,
 } from '../utils/validation'
 import styles from './AddExpenseForm.module.css'
+
+interface AddExpenseFormProps {
+  readonly initialExpense?: Expense
+}
 
 function createExpenseId(): string {
   if (
@@ -22,24 +30,52 @@ function createExpenseId(): string {
   return `exp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-export function AddExpenseForm() {
+export function AddExpenseForm({ initialExpense }: AddExpenseFormProps) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const members = useAppSelector((state) => state.expenses.members)
+  const isEditing = initialExpense !== undefined
 
-  const [description, setDescription] = useState('')
-  const [amount, setAmount] = useState('')
-  const [paidBy, setPaidBy] = useState('')
-  const [date, setDate] = useState(getTodayDateString)
-  const [category, setCategory] = useState<Category | ''>('')
+  const [description, setDescription] = useState(
+    initialExpense?.description ?? '',
+  )
+  const [amount, setAmount] = useState(
+    initialExpense ? formatPaiseToRupees(initialExpense.amount) : '',
+  )
+  const [paidBy, setPaidBy] = useState(initialExpense?.paidBy ?? '')
+  const [date, setDate] = useState(
+    initialExpense?.date ?? getTodayDateString(),
+  )
+  const [category, setCategory] = useState<Category | ''>(
+    initialExpense?.category ?? '',
+  )
   const [splitType, setSplitType] = useState<'equal' | 'exact' | 'percent'>(
-    'equal',
+    initialExpense?.split.type ?? 'equal',
   )
-  const [equalMemberIds, setEqualMemberIds] = useState<string[]>(() =>
-    members.map((m) => m.id),
+  const [equalMemberIds, setEqualMemberIds] = useState<string[]>(() => {
+    if (initialExpense?.split.type === 'equal') {
+      return [...initialExpense.split.memberIds]
+    }
+    return members.map((m) => m.id)
+  })
+  const [exactInputs, setExactInputs] = useState<Record<string, string>>(() => {
+    if (initialExpense?.split.type !== 'exact') return {}
+    const initial: Record<string, string> = {}
+    for (const [id, paise] of Object.entries(initialExpense.split.shares)) {
+      initial[id] = paise > 0 ? formatPaiseToRupees(paise) : ''
+    }
+    return initial
+  })
+  const [percentInputs, setPercentInputs] = useState<Record<string, string>>(
+    () => {
+      if (initialExpense?.split.type !== 'percent') return {}
+      const initial: Record<string, string> = {}
+      for (const [id, pct] of Object.entries(initialExpense.split.shares)) {
+        initial[id] = pct > 0 ? String(pct) : ''
+      }
+      return initial
+    },
   )
-  const [exactInputs, setExactInputs] = useState<Record<string, string>>({})
-  const [percentInputs, setPercentInputs] = useState<Record<string, string>>({})
   const [errors, setErrors] = useState<ExpenseFormErrors>({
     exactFields: {},
     percentFields: {},
@@ -154,8 +190,8 @@ export function AddExpenseForm() {
       split = { type: 'percent', shares }
     }
 
-    const newExpense: Expense = {
-      id: createExpenseId(),
+    const savedExpense: Expense = {
+      id: initialExpense?.id ?? createExpenseId(),
       description: description.trim(),
       amount: amountResult.paise,
       paidBy,
@@ -164,10 +200,17 @@ export function AddExpenseForm() {
       split,
     }
 
-    dispatch(addExpense(newExpense))
-    navigate('/', {
-      state: { successMessage: `Added "${newExpense.description}"` },
-    })
+    if (isEditing) {
+      dispatch(updateExpense(savedExpense))
+      navigate('/', {
+        state: { successMessage: `Updated "${savedExpense.description}"` },
+      })
+    } else {
+      dispatch(addExpense(savedExpense))
+      navigate('/', {
+        state: { successMessage: `Added "${savedExpense.description}"` },
+      })
+    }
   }
 
   const renderExactRemaining = () => {
@@ -509,7 +552,7 @@ export function AddExpenseForm() {
           Cancel
         </button>
         <button type="submit" className={styles.saveButton}>
-          Save Expense
+          {isEditing ? 'Save Changes' : 'Save Expense'}
         </button>
       </div>
     </form>

@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { configureStore } from '@reduxjs/toolkit'
-import { addExpense, deleteExpense, expensesReducer } from './expensesSlice'
+import {
+  addExpense,
+  addMember,
+  deleteExpense,
+  expensesReducer,
+  updateExpense,
+} from './expensesSlice'
 import { STORAGE_KEY } from '../../services/storage'
 import type { Expense } from '../../types'
 
@@ -45,5 +51,40 @@ describe('expensesSlice', () => {
     ).toBe(false)
     const saved = localStorage.getItem(STORAGE_KEY)
     expect(saved).not.toContain(`"${targetId}"`)
+  })
+
+  it('updates an existing expense and persists to localStorage', () => {
+    const store = configureStore({
+      reducer: { expenses: expensesReducer },
+    })
+
+    const original = store.getState().expenses.expenses[0]
+    expect(original).toBeDefined()
+    if (!original) return
+
+    store.dispatch(
+      updateExpense({
+        ...original,
+        description: 'Updated Villa booking',
+        amount: 2500000,
+      }),
+    )
+
+    const updated = store
+      .getState()
+      .expenses.expenses.find((e) => e.id === original.id)
+    expect(updated?.description).toBe('Updated Villa booking')
+    expect(updated?.amount).toBe(2500000)
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('Updated Villa booking')
+  })
+
+  it('adds a new member and persists to localStorage', () => {
+    const store = configureStore({
+      reducer: { expenses: expensesReducer },
+    })
+
+    store.dispatch(addMember({ id: 'm6', name: 'Neha' }))
+    expect(store.getState().expenses.members).toHaveLength(6)
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('Neha')
   })
 })
