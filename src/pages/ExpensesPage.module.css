@@ -1,0 +1,40 @@
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.pageTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 1.25rem;
+}
+
+.sectionHeading {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.75rem;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  background-color: #ecfdf5;
+  border: 1px solid #86efac;
+  border-radius: var(--radius);
+  color: #166534;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.toastClose {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #166534;
+  padding: 0 0.25rem;
+}

@@ -1,0 +1,152 @@
+.wrapper {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  background-color: #f1f5f9;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.descriptionCell {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: #eef2ff;
+  color: #3730a3;
+}
+
+.numericHeader,
+.amountCell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.amountCell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.splitCell {
+  color: var(--color-text-secondary);
+}
+
+.actionsHeader,
+.actionsCell {
+  text-align: right;
+}
+
+.deleteButton {
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-danger);
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.deleteButton:hover {
+  background-color: #fee2e2;
+  border-color: var(--color-danger);
+}
+
+/* Responsive card layout for mobile viewports down to 360px */
+@media (max-width: 720px) {
+  .wrapper {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: right;
+  }
+
+  .table td:last-child {
+    border-bottom: none;
+    padding-top: 0.6rem;
+    justify-content: flex-end;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-align: left;
+    margin-right: 0.75rem;
+  }
+
+  .table td:last-child::before {
+    display: none;
+  }
+}
